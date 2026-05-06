@@ -516,7 +516,8 @@ function handleSave() {
   // Validate required config fields — all non-optional fields must be filled.
   // In edit mode, sensitive fields may be left blank to preserve the stored
   // value (backend merges blanks by preserving the existing secret).
-  for (const f of PROVIDER_CONFIG_FIELDS[form.provider_key] || []) {
+  const fieldDefs = PROVIDER_CONFIG_FIELDS[form.provider_key] || []
+  for (const f of fieldDefs) {
     if (f.optional) continue
     if (props.editing && f.sensitive) continue
     const val = (config[f.key] || '').trim()
@@ -528,9 +529,13 @@ function handleSave() {
   }
 
   const filteredConfig: Record<string, string> = {}
-  for (const [k, v] of Object.entries(config)) {
-    if (!v || !v.trim()) continue
-    filteredConfig[k] = v
+  const sensitiveKeys = new Set(fieldDefs.filter(f => f.sensitive).map(f => f.key))
+  // Keep empty non-sensitive values so users can clear previously-set optional
+  // overrides; drop empty sensitive values so the backend preserves stored secrets.
+  for (const [k, v] of Object.entries(config) as [string, string][]) {
+    const val = v.trim()
+    if (!val && sensitiveKeys.has(k)) continue
+    filteredConfig[k] = val
   }
 
   // Inject computed callback URLs (each URL = independent base + fixed path)
