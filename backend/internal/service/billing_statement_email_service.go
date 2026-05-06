@@ -675,6 +675,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .container { max-width: 800px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
 .header { background: linear-gradient(135deg, #667eea 0%%, #764ba2 100%%); color: white; padding: 30px; text-align: center; }
 .header h1 { margin: 0; font-size: 22px; }
+.header h1 .en { display: block; margin-top: 6px; font-size: 16px; font-weight: 500; opacity: 0.92; }
 .content { padding: 30px; }
 table { width: 100%%; border-collapse: collapse; font-size: 13px; margin-top: 16px; }
 th, td { border: 1px solid #e0e0e0; padding: 8px 10px; text-align: left; }
@@ -683,6 +684,7 @@ th { background-color: #f8f9fa; font-weight: 600; }
 .summary p { margin: 6px 0; font-size: 14px; }
 .footer { background-color: #f8f9fa; padding: 16px; text-align: center; color: #999; font-size: 12px; }
 .footer p { margin: 6px 0; }
+.footer .en { display: block; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -702,13 +704,13 @@ th { background-color: #f8f9fa; font-weight: 600; }
 </div>
 </div>
 <div class="footer">
-<p>此邮件由系统自动发送，请勿回复。/ This is an automated message, please do not reply.</p>
-<p>如要退订该账单，请在 个人资料 - 账单邮件偏好 进行退订。/ To unsubscribe from this statement, go to Profile - Billing Statement Email Preferences.</p>
+<p>此邮件由系统自动发送，请勿回复。<span class="en">This is an automated message, please do not reply.</span></p>
+<p>如要退订该账单，请在 个人资料 - 账单邮件偏好 进行退订。<span class="en">To unsubscribe from this statement, go to Profile - Billing Statement Email Preferences.</span></p>
 </div>
 </div>
 </body>
 </html>`,
-		billingStatementHTMLEscape(stmt.PeriodName),
+		billingStatementBilingualTitleHTML(stmt.PeriodName),
 		billingStatementHTMLEscape(stmt.Start.Format("2006-01-02 15:04")),
 		billingStatementHTMLEscape(stmt.End.Format("2006-01-02 15:04")),
 		billingStatementHTMLEscape(stmt.Timezone),
@@ -725,10 +727,21 @@ func billingStatementBillingModeLabel(mode string) string {
 	case "image":
 		return "图片 / Image"
 	case "token", "":
-		return "Token / Token"
+		return "Token"
 	default:
 		return mode
 	}
+}
+
+func billingStatementBilingualTitleHTML(title string) string {
+	parts := strings.SplitN(strings.TrimSpace(title), " / ", 2)
+	if len(parts) != 2 {
+		return billingStatementHTMLEscape(title)
+	}
+	return fmt.Sprintf("%s<span class=\"en\">%s</span>",
+		billingStatementHTMLEscape(parts[0]),
+		billingStatementHTMLEscape(parts[1]),
+	)
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
